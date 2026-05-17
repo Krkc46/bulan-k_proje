@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akıllı Orman Yangını Risk Değerlendirme Sistemi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+        
+        :root {
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #f43f5e;
+            --primary-glow: rgba(244, 63, 94, 0.4);
+            --accent: #f59e0b;
+            --bg-dark: #020617;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(15, 23, 42, 0.6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(244, 63, 94, 0.15), transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.1), transparent 40%),
+                linear-gradient(to bottom right, #020617, #0f172a);
+            background-attachment: fixed;
+            color: var(--text-light);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 95%;
+            margin: 3rem auto;
+            padding: 3rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fb7185, #f43f5e, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 8px rgba(244, 63, 94, 0.2));
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            font-weight: 300;
+            margin-top: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--glass-border), transparent);
+        }
+
+        .inputs-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--text-light);
+            letter-spacing: 0.3px;
+        }
+
+        .value-display {
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--primary);
+            padding: 0.4rem 1rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.1);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #fff;
+            border: 4px solid var(--primary);
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 0 15px var(--primary-glow);
+            transition: all 0.2s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+            border: 1px solid var(--primary-glow);
+            border-radius: 28px;
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            opacity: 0.1;
+            pointer-events: none;
+            animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.05; }
+            50% { opacity: 0.15; }
+        }
+
+        .score-title {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 6rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 30px var(--primary-glow);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score-status {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            border-radius: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .chart-container img:hover {
+            transform: scale(1.02);
+        }
+
+        .active-rules-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            max-height: 350px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .rule-item {
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 0.8rem;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            border-left: 4px solid var(--primary);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .rule-item:hover {
+            background: rgba(255,255,255,0.06);
+            transform: translateX(4px);
+        }
+
+        .rule-strength {
+            font-weight: 800;
+            color: var(--text-light);
+            background: rgba(244, 63, 94, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .membership-gallery {
+            grid-column: 1 / -1;
+            margin-top: 3rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .gallery-item {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.2rem;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-item img {
+            max-width: 100%;
+            border-radius: 12px;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), #e11d48);
+            color: white;
+            border: none;
+            padding: 1.4rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+            margin-top: 1rem;
+            width: 100%;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 2rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 { font-size: 2.2rem; }
+            .score-value { font-size: 4rem; }
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255,255,255,0.05);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1); 
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.2); 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🔥 Akıllı Orman Yangını Risk Analizörü</h1>
+            <p class="subtitle">Bulanık Mantık (Fuzzy Logic) Tabanlı Çevre Güvenlik Sistemi</p>
+        </header>
+
+        <div class="inputs-section">
+            <h2 class="section-title">1. Giriş Parametreleri</h2>
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Sıcaklık (°C)</label>
+                    <span class="value-display" id="val_sicaklik">25</span>
+                </div>
+                <input type="range" id="sicaklik" min="0" max="50" value="25" oninput="updateVal('sicaklik')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Nem Oranı (%)</label>
+                    <span class="value-display" id="val_nem">50</span>
+                </div>
+                <input type="range" id="nem" min="0" max="100" value="50" oninput="updateVal('nem')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Rüzgar Hızı (km/h)</label>
+                    <span class="value-display" id="val_ruzgar">20</span>
+                </div>
+                <input type="range" id="ruzgar" min="0" max="100" value="20" oninput="updateVal('ruzgar')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Bitki Kuruluk Oranı (%)</label>
+                    <span class="value-display" id="val_kuruluk">40</span>
+                </div>
+                <input type="range" id="kuruluk" min="0" max="100" value="40" oninput="updateVal('kuruluk')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Güneş Radyasyonu (W/m²)</label>
+                    <span class="value-display" id="val_radyasyon">500</span>
+                </div>
+                <input type="range" id="radyasyon" min="0" max="1000" value="500" oninput="updateVal('radyasyon')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>İnsan Etkileşim Faktörü (0-10)</label>
+                    <span class="value-display" id="val_insan_faktoru">5</span>
+                </div>
+                <input type="range" id="insan_faktoru" min="0" max="10" value="5" oninput="updateVal('insan_faktoru')">
+            </div>
+
+            <button onclick="calculateRisk()">Analiz Et ve Hesapla</button>
+        </div>
+
+        <div class="results-section">
+            <h2 class="section-title">2. Bulanık Çıkarım (Defuzzification) Sonucu</h2>
+            
+            <div class="score-card">
+                <div class="score-title">SİSTEM RİSK SKORU</div>
+                <div class="score-value" id="risk_score">--</div>
+                <div class="score-status" id="risk_status">Bekleniyor</div>
+            </div>
+
+            <div class="chart-container">
+                <div class="loading-spinner" id="spinner"></div>
+                <img id="result_graph" style="display: none;" alt="Bulanık Mantık Çıktı Grafiği">
+                <p id="placeholder_text" style="color: #64748b;">Hesaplama yapıldığında üyelik fonksiyonu grafiği burada görüntülenecektir.</p>
+            </div>
+            
+            <h2 class="section-title">3. Aktifleşen Kurallar (Çıkarım Motoru)</h2>
+            <div class="active-rules-container" id="rules_container">
+                <p style="color: #64748b; text-align: center; margin-top: 2rem;">Hesaplama yapıldığında aktifleşen bulanık kurallar burada listelenecektir.</p>
+            </div>
+            <h2 class="section-title">4. Sistemde Tanımlı Kural Tabanı (Tamamı)</h2>
+            <div class="active-rules-container" id="all_rules_container" style="max-height: 400px; margin-bottom: 2rem;">
+                <div class="loading-spinner" style="display: block;"></div>
+            </div>
+            
+        </div>
+
+        <div class="membership-gallery">
+            <h2 class="section-title" style="text-align: center; border: none;">Tüm Üyelik Fonksiyonları Grafikleri</h2>
+            <p style="text-align: center; color: #94a3b8; margin-bottom: 2rem;">Aşağıdaki grafikler sistemin başlatılmasıyla otomatik oluşturulmuştur.</p>
+            
+            <div class="gallery-grid" id="membership_gallery_grid">
+                <div class="loading-spinner" id="gallery_spinner" style="display: block;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateVal(id) {
+            document.getElementById('val_' + id).innerText = document.getElementById(id).value;
+        }
+
+        // Sayfa yüklendiğinde üyelik fonksiyon grafiklerini getir
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const response = await fetch('/get_membership_graphs');
+                const graphs = await response.json();
+                
+                const grid = document.getElementById('membership_gallery_grid');
+                grid.innerHTML = ''; // Clear spinner
+                
+                for (const [key, b64url] of Object.entries(graphs)) {
+                    grid.innerHTML += `
+                        <div class="gallery-item">
+                            <img src="${b64url}" alt="${key} grafiği">
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error("Üyelik grafikleri yüklenemedi:", error);
+            }
+            
+            // Sistemdeki tüm kuralları getir
+            try {
+                const rulesResponse = await fetch('/get_all_rules');
+                const allRules = await rulesResponse.json();
+                const rulesContainer = document.getElementById('all_rules_container');
+                rulesContainer.innerHTML = '';
+                allRules.forEach((kural, index) => {
+                    rulesContainer.innerHTML += `
+                        <div class="rule-item" style="border-left-color: #ffa502;">
+                            <span style="color: #ffa502; font-weight: bold; margin-right: 10px;">Kural ${index + 1}:</span> ${kural}
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error("Kurallar yüklenemedi:", error);
+            }
+        });
+
+        async function calculateRisk() {
+            const btn = document.querySelector('button');
+            const spinner = document.getElementById('spinner');
+            const graph = document.getElementById('result_graph');
+            const placeholder = document.getElementById('placeholder_text');
+            const rulesContainer = document.getElementById('rules_container');
+            
+            btn.disabled = true;
+            btn.innerText = "Hesaplanıyor...";
+            spinner.style.display = 'block';
+            graph.style.display = 'none';
+            placeholder.style.display = 'none';
+
+            const data = {
+                sicaklik: document.getElementById('sicaklik').value,
+                nem: document.getElementById('nem').value,
+                ruzgar: document.getElementById('ruzgar').value,
+                kuruluk: document.getElementById('kuruluk').value,
+                radyasyon: document.getElementById('radyasyon').value,
+                insan_faktoru: document.getElementById('insan_faktoru').value
+            };
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const score = result.score;
+                    document.getElementById('risk_score').innerText = score;
+                    
+                    let status = "";
+                    let color = "";
+                    if (score < 25) { status = "ÇOK DÜŞÜK RİSK"; color = "#2ecc71"; }
+                    else if (score < 45) { status = "DÜŞÜK RİSK"; color = "#f1c40f"; }
+                    else if (score < 65) { status = "ORTA RİSK"; color = "#e67e22"; }
+                    else if (score < 85) { status = "YÜKSEK RİSK"; color = "#e74c3c"; }
+                    else { status = "KRİTİK RİSK!"; color = "#c0392b"; }
+
+                    document.getElementById('risk_status').innerText = status;
+                    document.getElementById('risk_status').style.color = color;
+                    
+                    // Update theme color based on risk
+                    document.documentElement.style.setProperty('--primary', color);
+                    document.documentElement.style.setProperty('--primary-glow', color + '80');
+
+                    // Output Graph
+                    graph.src = result.graph;
+                    graph.style.display = 'block';
+
+                    // Active Rules
+                    rulesContainer.innerHTML = '';
+                    if (result.active_rules.length > 0) {
+                        result.active_rules.forEach(r => {
+                            rulesContainer.innerHTML += `
+                                <div class="rule-item">
+                                    ${r.kural} 
+                                    <span class="rule-strength">🔥 Etki Gücü: ${r.aktivasyon}</span>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        rulesContainer.innerHTML = '<p style="color: #64748b; text-align: center; margin-top: 2rem;">Girilen değerlerde hiçbir kural aktifleşmedi.</p>';
+                    }
+
+                } else {
+                    alert("Hata oluştu: " + result.error);
+                    placeholder.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert("Sunucuya bağlanılamadı.");
+                placeholder.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Analiz Et ve Hesapla";
+                spinner.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
